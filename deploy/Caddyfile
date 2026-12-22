@@ -1,0 +1,23 @@
+:80 {
+	encode zstd gzip
+
+	# Keamanan dasar untuk SPA & API (HTTPS ditangani oleh Tailscale Serve / Cloudflare Tunnel)
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Reverse proxy API ke backend FastAPI (1-origin — bebas CORS)
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+
+	# Aset statis PWA & SPA fallback
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

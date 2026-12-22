@@ -1,0 +1,51 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# SQLite Databases & runtime data
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+backend/data/
+deploy/data/
+data/
+uploads/
+
+# Cloudflare Tunnel, Certificates & Keys
+cloudflared/*.json
+*.pem
+*.key
+
+# Android / Capacitor Signing & Build Artifacts
+*.jks
+*.keystore
+local.properties
+*.apk
+*.aab
+frontend/android/app/build/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Frontend
+node_modules/
+dist/
+dev-dist/
+.vite/
+*.local
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

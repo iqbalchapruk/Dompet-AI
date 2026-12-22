@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DompetAI — Mockup UI/UX (Rolly Style)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    /* Custom scrollbar for clean mobile look */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    .recording-ring::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid #ef4444;
+      animation: pulse-ring 1.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-200 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex items-center justify-center p-0 sm:p-4 transition-colors duration-200">
+
+  <!-- Mobile Frame Container -->
+  <div class="w-full sm:max-w-[420px] h-screen sm:h-[844px] bg-slate-50 dark:bg-slate-900 sm:rounded-[36px] sm:shadow-2xl sm:border sm:border-slate-300 dark:sm:border-slate-800 flex flex-col overflow-hidden relative">
+
+    <!-- Top Header -->
+    <header class="px-4 py-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 z-10">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-sm">
+          <i class="fa-solid fa-wallet text-sm"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-sm leading-tight">DompetAI</h1>
+          <p class="text-[11px] text-emerald-500 flex items-center gap-1 font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+            AI Siap Mencatat
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          Des 2026
+        </span>
+        <button id="themeToggle" onclick="toggleTheme()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Ganti Tema">
+          <i id="themeIcon" class="fa-solid fa-sun text-xs"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 overflow-hidden relative">
+
+      <!-- VIEW 1: CHAT (DEFAULT) -->
+      <section id="view-chat" class="h-full flex flex-col">
+        <!-- Mini Summary Pill -->
+        <div class="px-4 py-2 bg-indigo-50/80 dark:bg-indigo-950/30 border-b border-indigo-100 dark:border-indigo-900/50 flex items-center justify-between text-xs shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="text-slate-500 dark:text-slate-400">Pengeluaran bln ini:</span>
+            <span id="miniTotalExpense" class="font-bold text-indigo-600 dark:text-indigo-400">Rp 1.850.000</span>
+          </div>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">Sisa budget: <strong class="text-emerald-600 dark:text-emerald-400">Rp 1.650.000</strong></span>
+        </div>
+
+        <!-- Chat Messages -->
+        <div id="chatMessages" class="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+          <!-- Bot Welcome -->
+          <div class="flex items-start gap-2.5">
+            <div class="w-7 h-7 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 text-[11px]">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+            <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-[13px] leading-relaxed shadow-sm max-w-[85%]">
+              Halo! Ketik aja pengeluaran atau pemasukanmu pakai bahasa santai. Contoh: <em>"beli kopi 25rb qris"</em> atau <em>"makan siang 35rb, parkir 3rb cash"</em>. Bisa juga pakai suara atau foto struk!
+            </div>
+          </div>
+
+          <!-- Sample User Message -->
+          <div class="flex justify-end">
+            <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-3.5 py-2 text-[13px] max-w-[80%] shadow-sm">
+              tadi beli kopi 25rb pakai qris
+            </div>
+          </div>
+
+          <!-- Sample Bot Response with Parsed Card -->
+          <div class="flex items-start gap-2.5">
+            <div class="w-7 h-7 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 text-[11px]">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+            <div class="space-y-2 max-w-[85%]">
+              <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-[13px] shadow-sm">
+                Sip, kopi 25rb via QRIS sudah dicatat! Jatah ngopi bulan ini masih aman nih ☕
+              </div>
+              <!-- Transaction Mini Card -->
+              <div class="bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 flex items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-mug-hot"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold">Ngopi • <span class="text-slate-500 dark:text-slate-400 font-normal">QRIS</span></p>
+                    <p class="text-[11px] text-slate-400">22 Des 2026 • beli kopi</p>
+                  </div>
+                </div>
+                <span class="text-xs font-bold text-rose-500">-Rp 25.000</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Suggestion Chips -->
+        <div class="px-4 py-1.5 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+          <button onclick="quickSend('makan siang gudeg 38rb qris')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400 transition">
+            🍛 Makan 38rb QRIS
+          </button>
+          <button onclick="quickSend('isi bensin pertamax 50rb brimo')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400 transition">
+            ⛽ Bensin 50rb BRImo
+          </button>
+          <button onclick="quickSend('gajian 5jt masuk mandiri')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400 transition">
+            💰 Gajian 5jt Mandiri
+          </button>
+          <button onclick="simulateReceipt()" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400 transition">
+            🧾 Simulasi Struk
+          </button>
+        </div>
+
+        <!-- Input Bar -->
+        <div class="p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shrink-0">
+          <form onsubmit="handleChatSubmit(event)" class="flex items-center gap-2">
+            <!-- Upload Receipt -->
+            <button type="button" onclick="simulateReceipt()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 hover:text-indigo-500 flex items-center justify-center shrink-0 transition" title="Upload Struk / QRIS">
+              <i class="fa-solid fa-camera text-sm"></i>
+            </button>
+
+            <!-- Text Input -->
+            <div class="flex-1 relative">
+              <input id="chatInput" type="text" placeholder="Ketik transaksi... (mis: kopi 20rb)" class="w-full bg-slate-100 dark:bg-slate-800 text-sm rounded-full pl-4 pr-10 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500/50 placeholder:text-slate-400 transition" />
+              <button type="button" id="micBtn" onclick="toggleVoice()" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full text-slate-500 dark:text-slate-400 hover:text-indigo-500 flex items-center justify-center transition" title="Input Suara">
+                <i class="fa-solid fa-microphone text-xs"></i>
+              </button>
+            </div>
+
+            <!-- Send Button -->
+            <button type="submit" class="w-9 h-9 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shrink-0 shadow-sm transition">
+              <i class="fa-solid fa-paper-plane text-xs"></i>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 2: DASHBOARD -->
+      <section id="view-dashboard" class="h-full overflow-y-auto px-4 py-4 space-y-4 hidden">
+        <!-- Balance Card -->
+        <div class="rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-700 p-4 text-white shadow-lg">
+          <p class="text-xs text-indigo-100">Sisa Budget Bulan Ini</p>
+          <h2 id="dashRemaining" class="text-2xl font-bold mt-1 tracking-tight">Rp 1.650.000</h2>
+          <div class="w-full bg-white/20 rounded-full h-2 mt-3 overflow-hidden">
+            <div id="dashBudgetBar" class="bg-emerald-300 h-2 rounded-full transition-all duration-500" style="width: 53%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] text-indigo-100 mt-1.5">
+            <span>Terpakai: <strong id="dashExpense">Rp 1.850.000</strong></span>
+            <span>Target: Rp 3.500.000</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mt-4 pt-3 border-t border-white/15">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-emerald-400/20 flex items-center justify-center text-emerald-300 text-xs">
+                <i class="fa-solid fa-arrow-down"></i>
+              </div>
+              <div>
+                <p class="text-[10px] text-indigo-100">Pemasukan</p>
+                <p id="dashIncome" class="text-xs font-bold">Rp 6.500.000</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-rose-400/20 flex items-center justify-center text-rose-300 text-xs">
+                <i class="fa-solid fa-arrow-up"></i>
+              </div>
+              <div>
+                <p class="text-[10px] text-indigo-100">Pengeluaran</p>
+                <p id="dashExpenseSub" class="text-xs font-bold">Rp 1.850.000</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Budget Per Category -->
+        <div class="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">Budget per Kategori</h3>
+            <span class="text-[11px] text-indigo-500 font-medium">Desember</span>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <!-- Cat 1 -->
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="font-medium flex items-center gap-1.5">🍛 Makan & Minum</span>
+                <span><strong>Rp 920rb</strong> <span class="text-slate-400">/ 1.5jt</span></span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-1.5">
+                <div class="bg-emerald-500 h-1.5 rounded-full" style="width: 61%"></div>
+              </div>
+            </div>
+            <!-- Cat 2 -->
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="font-medium flex items-center gap-1.5">☕ Ngopi</span>
+                <span><strong>Rp 280rb</strong> <span class="text-slate-400">/ 350rb</span></span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-1.5">
+                <div class="bg-amber-500 h-1.5 rounded-full" style="width: 80%"></div>
+              </div>
+            </div>
+            <!-- Cat 3 -->
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="font-medium flex items-center gap-1.5">⛽ Transport</span>
+                <span><strong>Rp 350rb</strong> <span class="text-slate-400">/ 600rb</span></span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-1.5">
+                <div class="bg-indigo-500 h-1.5 rounded-full" style="width: 58%"></div>
+              </div>
+            </div>
+            <!-- Cat 4 -->
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="font-medium flex items-center gap-1.5">🧾 Tagihan</span>
+                <span><strong>Rp 300rb</strong> <span class="text-slate-400">/ 500rb</span></span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-1.5">
+                <div class="bg-sky-500 h-1.5 rounded-full" style="width: 60%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">Riwayat Terbaru</h3>
+            <span class="text-[11px] text-slate-400">Otomatis dari Chat</span>
+          </div>
+          <div id="recentTxList" class="divide-y divide-slate-100 dark:divide-slate-700/60">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: WALLETS -->
+      <section id="view-wallets" class="h-full overflow-y-auto px-4 py-4 space-y-4 hidden">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold">Dompet & Akun</h2>
+          <button class="text-xs px-3 py-1.5 rounded-full bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition">
+            + Tambah
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3">
+          <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-500 flex items-center justify-center">
+                <i class="fa-solid fa-building-columns"></i>
+              </div>
+              <div>
+                <p class="text-sm font-bold">Mandiri (Livin')</p>
+                <p class="text-[11px] text-slate-400">Rekening Bank Utama</p>
+              </div>
+            </div>
+            <p class="text-sm font-bold">Rp 4.250.000</p>
+          </div>
+
+          <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
+                <i class="fa-solid fa-qrcode"></i>
+              </div>
+              <div>
+                <p class="text-sm font-bold">QRIS / E-Wallet</p>
+                <p class="text-[11px] text-slate-400">GoPay • OVO • ShopeePay</p>
+              </div>
+            </div>
+            <p class="text-sm font-bold">Rp 680.000</p>
+          </div>
+
+          <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                <i class="fa-solid fa-money-bill-wave"></i>
+              </div>
+              <div>
+                <p class="text-sm font-bold">Cash / Tunai</p>
+                <p class="text-[11px] text-slate-400">Dompet Fisik</p>
+              </div>
+            </div>
+            <p class="text-sm font-bold">Rp 220.000</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-6 py-2 flex items-center justify-around shrink-0 safe-bottom z-10">
+      <button onclick="switchTab('chat')" id="nav-chat" class="flex flex-col items-center gap-1 text-indigo-600 dark:text-indigo-400 transition">
+        <i class="fa-solid fa-comment-dots text-lg"></i>
+        <span class="text-[10px] font-semibold">Chat AI</span>
+      </button>
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition">
+        <i class="fa-solid fa-chart-pie text-lg"></i>
+        <span class="text-[10px] font-semibold">Dashboard</span>
+      </button>
+      <button onclick="switchTab('wallets')" id="nav-wallets" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition">
+        <i class="fa-solid fa-credit-card text-lg"></i>
+        <span class="text-[10px] font-semibold">Dompet</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    // Mock State
+    let totalExpense = 1850000;
+    let totalIncome = 6500000;
+    const monthlyBudget = 3500000;
+
+    let transactions = [
+      { category: 'Ngopi', wallet: 'QRIS', note: 'beli kopi', amount: 25000, kind: 'expense', icon: 'fa-mug-hot', color: 'text-amber-500 bg-amber-500/15', date: '22 Des' },
+      { category: 'Makan & Minum', wallet: 'BRImo', note: 'makan malam', amount: 42000, kind: 'expense', icon: 'fa-utensils', color: 'text-emerald-500 bg-emerald-500/15', date: '21 Des' },
+      { category: 'Transport', wallet: 'Cash', note: 'parkir & ojol', amount: 18000, kind: 'expense', icon: 'fa-motorcycle', color: 'text-indigo-500 bg-indigo-500/15', date: '21 Des' },
+    ];
+
+    function formatRupiah(num) {
+      return 'Rp ' + num.toLocaleString('id-ID');
+    }
+
+    function updateStats() {
+      const remaining = Math.max(0, monthlyBudget - totalExpense);
+      const pct = Math.min(100, Math.round((totalExpense / monthlyBudget) * 100));
+      document.getElementById('miniTotalExpense').textContent = formatRupiah(totalExpense);
+      document.getElementById('dashExpense').textContent = formatRupiah(totalExpense);
+      document.getElementById('dashExpenseSub').textContent = formatRupiah(totalExpense);
+      document.getElementById('dashIncome').textContent = formatRupiah(totalIncome);
+      document.getElementById('dashRemaining').textContent = formatRupiah(remaining);
+      document.getElementById('dashBudgetBar').style.width = pct + '%';
+      renderTransactions();
+    }
+
+    function renderTransactions() {
+      const list = document.getElementById('recentTxList');
+      list.innerHTML = transactions.slice(0, 6).map(tx => `
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg ${tx.color} flex items-center justify-center text-xs">
+              <i class="fa-solid ${tx.icon}"></i>
+            </div>
+            <div>
+              <p class="text-xs font-semibold">${tx.category} <span class="text-slate-400 font-normal">• ${tx.wallet}</span></p>
+              <p class="text-[11px] text-slate-400">${tx.date} • ${tx.note}</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold ${tx.kind === 'income' ? 'text-emerald-500' : 'text-rose-500'}">
+            ${tx.kind === 'income' ? '+' : '-'}${formatRupiah(tx.amount)}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    function switchTab(tab) {
+      ['chat', 'dashboard', 'wallets'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          nav.classList.add('text-indigo-600', 'dark:text-indigo-400');
+          nav.classList.remove('text-slate-400');
+        } else {
+          nav.classList.remove('text-indigo-600', 'dark:text-indigo-400');
+          nav.classList.add('text-slate-400');
+        }
+      });
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      html.classList.toggle('dark');
+      icon.className = html.classList.contains('dark') ? 'fa-solid fa-sun text-xs' : 'fa-solid fa-moon text-xs';
+    }
+
+    function parseSimpleIndonesian(text) {
+      const lower = text.toLowerCase();
+      let amount = 25000;
+      const match = lower.match(/(\d+(?:[.,]\d+)?)\s*(rb|k|jt|ribu|juta)?/);
+      if (match) {
+        let num = parseFloat(match[1].replace(',', '.'));
+        const unit = match[2] || '';
+        if (unit === 'jt' || unit === 'juta') num *= 1000000;
+        else if (unit === 'rb' || unit === 'k' || unit === 'ribu') num *= 1000;
+        amount = Math.round(num);
+      }
+      const isIncome = /gaji|masuk|transferan|bonus|dapat/.test(lower);
+      let wallet = 'QRIS';
+      if (/mandiri|livin/.test(lower)) wallet = 'Mandiri';
+      else if (/brimo|bri/.test(lower)) wallet = 'BRImo';
+      else if (/cash|tunai/.test(lower)) wallet = 'Cash';
+      else if (/gopay/.test(lower)) wallet = 'GoPay';
+
+      let category = 'Makan & Minum', icon = 'fa-utensils', color = 'text-emerald-500 bg-emerald-500/15';
+      if (/kopi|ngopi|cafe/.test(lower)) { category = 'Ngopi'; icon = 'fa-mug-hot'; color = 'text-amber-500 bg-amber-500/15'; }
+      else if (/bensin|parkir|ojol|grab|gojek|tol/.test(lower)) { category = 'Transport'; icon = 'fa-gas-pump'; color = 'text-indigo-500 bg-indigo-500/15'; }
+      else if (isIncome) { category = 'Pemasukan'; icon = 'fa-wallet'; color = 'text-emerald-500 bg-emerald-500/15'; }
+
+      return { category, wallet, note: text.slice(0, 28), amount, kind: isIncome ? 'income' : 'expense', icon, color, date: '22 Des' };
+    }
+
+    function appendMessage(userText, tx, replyText) {
+      const box = document.getElementById('chatMessages');
+      box.insertAdjacentHTML('beforeend', `
+        <div class="flex justify-end">
+          <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-3.5 py-2 text-[13px] max-w-[80%] shadow-sm">${userText}</div>
+        </div>
+      `);
+      box.insertAdjacentHTML('beforeend', `
+        <div class="flex items-start gap-2.5">
+          <div class="w-7 h-7 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 text-[11px]">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+          <div class="space-y-2 max-w-[85%]">
+            <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-[13px] shadow-sm">
+              ${replyText}
+            </div>
+            <div class="bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 flex items-center justify-between gap-3 shadow-sm">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg ${tx.color} flex items-center justify-center text-xs">
+                  <i class="fa-solid ${tx.icon}"></i>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold">${tx.category} • <span class="text-slate-500 dark:text-slate-400 font-normal">${tx.wallet}</span></p>
+                  <p class="text-[11px] text-slate-400">${tx.date} 2026 • ${tx.note}</p>
+                </div>
+              </div>
+              <span class="text-xs font-bold ${tx.kind === 'income' ? 'text-emerald-500' : 'text-rose-500'}">${tx.kind === 'income' ? '+' : '-'}${formatRupiah(tx.amount)}</span>
+            </div>
+          </div>
+        </div>
+      `);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      processText(text);
+    }
+
+    function quickSend(text) {
+      processText(text);
+    }
+
+    function processText(text) {
+      const tx = parseSimpleIndonesian(text);
+      transactions.unshift(tx);
+      if (tx.kind === 'income') totalIncome += tx.amount;
+      else totalExpense += tx.amount;
+      updateStats();
+      const reply = tx.kind === 'income'
+        ? `Mantap! Pemasukan ${formatRupiah(tx.amount)} ke ${tx.wallet} sudah masuk catatan 💰`
+        : `Sip, ${tx.category} ${formatRupiah(tx.amount)} via ${tx.wallet} sudah dicatat!`;
+      appendMessage(text, tx, reply);
+    }
+
+    function simulateReceipt() {
+      const tx = { category: 'Makan & Minum', wallet: 'QRIS', note: 'Struk Alfamart/Indomaret', amount: 64500, kind: 'expense', icon: 'fa-receipt', color: 'text-sky-500 bg-sky-500/15', date: '22 Des' };
+      transactions.unshift(tx);
+      totalExpense += tx.amount;
+      updateStats();
+      appendMessage('📷 [Foto Struk Belanja.jpg]', tx, 'Struk terbaca otomatis via Vision AI! Total Rp 64.500 via QRIS sudah dicatat.');
+    }
+
+    let isRecording = false;
+    function toggleVoice() {
+      const btn = document.getElementById('micBtn');
+      const input = document.getElementById('chatInput');
+      isRecording = !isRecording;
+      if (isRecording) {
+        btn.classList.add('text-rose-500', 'recording-ring');
+        input.placeholder = 'Mendengarkan...';
+        setTimeout(() => {
+          if (isRecording) {
+            isRecording = false;
+            btn.classList.remove('text-rose-500', 'recording-ring');
+            input.placeholder = 'Ketik transaksi... (mis: kopi 20rb)';
+            processText('beli makan siang 32rb pakai qris');
+          }
+        }, 1600);
+      } else {
+        btn.classList.remove('text-rose-500', 'recording-ring');
+        input.placeholder = 'Ketik transaksi... (mis: kopi 20rb)';
+      }
+    }
+
+    // Init
+    updateStats();
+  </script>
+</body>
+</html>
